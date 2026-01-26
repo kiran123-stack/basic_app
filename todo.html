@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Project App</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+</head>
+<body>
+
+<div class="container-fluid p-3">
+
+<nav class="navbar bg-body-tertiary mb-3">
+  <span class="navbar-brand h1">TO-DO-LIST</span>
+</nav>
+
+<div class="card">
+  <div class="card-body">
+
+    <p class="card-text">Manage your tasks efficiently with this TO-DO list application.</p>
+
+    <button class="btn btn-primary add mb-3">Add Project</button>
+
+    <div id="display"></div>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+const display = document.querySelector("#display");
+const addProjectBtn = document.querySelector(".add");
+
+/* ========= CLASSES ========= */
+
+class Todo {
+  constructor(task) {
+    this.id = crypto.randomUUID();
+    this.task = task;
+    this.completed = false;
+  }
+}
+
+class Project {
+  constructor(title) {
+    this.id = crypto.randomUUID();
+    this.title = title;
+    this.todos = [];
+  }
+
+  addTask(task) {
+    this.todos.push(new Todo(task));
+  }
+
+  deleteTask(id) {
+    this.todos = this.todos.filter(todo => todo.id !== id);
+  }
+
+  toggleTask(id) {
+    const todo = this.todos.find(t => t.id === id);
+    if (todo) todo.completed = !todo.completed;
+  }
+}
+
+/* ========= DATA ========= */
+
+let projects = [];
+
+/* ========= UI ========= */
+
+function render() {
+  display.innerHTML = "";
+
+  projects.forEach(project => {
+    const projectCard = document.createElement("div");
+    projectCard.className = "card mb-3";
+
+    projectCard.innerHTML = `
+      <div class="card-body">
+        <h4 class="card-title">${project.title}</h4>
+
+        <button class="btn btn-sm btn-secondary add-task" data-id="${project.id}">
+          Add Task
+        </button>
+
+        <button class="btn btn-sm btn-danger delete-project ms-2" data-id="${project.id}">
+          Delete Project
+        </button>
+
+        <div class="mt-3 todo-list"></div>
+      </div>
+    `;
+
+    const todoList = projectCard.querySelector(".todo-list");
+
+    project.todos.forEach(todo => {
+      const todoItem = document.createElement("div");
+      todoItem.className = "form-check d-flex align-items-center mb-2";
+
+      todoItem.innerHTML = `
+        <input class="form-check-input me-2 toggle-task" type="checkbox"
+          data-project="${project.id}" data-task="${todo.id}"
+          ${todo.completed ? "checked" : ""}>
+
+        <label class="form-check-label flex-grow-1
+          ${todo.completed ? "text-decoration-line-through" : ""}">
+          ${todo.task}
+        </label>
+
+        <button class="btn btn-sm btn-danger delete-task ms-2"
+          data-project="${project.id}" data-task="${todo.id}">
+          <i class="bi bi-trash"></i>
+        </button>
+      `;
+
+      todoList.appendChild(todoItem);
+    });
+
+    display.appendChild(projectCard);
+  });
+}
+
+/* ========= EVENTS ========= */
+
+function saveToLocalStorage() {
+localStorage.setItem("projects", JSON.stringify(projects));
+}
+
+addProjectBtn.addEventListener("click", () => {
+  const title = prompt("Enter project title:");
+  if (!title) return;
+
+  projects.push(new Project(title));
+  saveToLocalStorage();
+  render();
+});
+
+display.addEventListener("click", e => {
+
+  /* Add Task */
+  if (e.target.classList.contains("add-task")) {
+    const projectId = e.target.dataset.id;
+    const task = prompt("Enter task:");
+    if (!task) return;
+
+    const project = projects.find(p => p.id === projectId);
+    project.addTask(task);
+    saveToLocalStorage();
+    render();
+  }
+
+  /* Delete Project */
+  if (e.target.classList.contains("delete-project")) {
+    const id = e.target.dataset.id;
+    projects = projects.filter(p => p.id !== id);
+    render();
+  }
+
+  /* Delete Task */
+  if (e.target.closest(".delete-task")) {
+  const btn = e.target.closest(".delete-task");
+  const { project, task } = btn.dataset;
+
+  const proj = projects.find(p => p.id === project);
+  proj.deleteTask(task);
+
+  render();
+}
+ 
+});
+
+/* Toggle Completed */
+display.addEventListener("change", e => {
+  if (e.target.classList.contains("toggle-task")) {
+    const { project, task } = e.target.dataset;
+    const proj = projects.find(p => p.id === project);
+    proj.toggleTask(task);
+    render();
+  }
+});
+
+function loadFromLocalStorage() {
+  const data = JSON.parse(localStorage.getItem("projects"));
+  if (!data) return;
+
+  projects = data.map(p => {
+    const project = new Project(p.title);
+    project.id = p.id;
+
+    project.todos = p.todos.map(t => {
+      const todo = new Todo(t.task);
+      todo.id = t.id;
+      todo.completed = t.completed;
+      return todo;
+    });
+
+    return project;
+  });
+
+  render();
+}
+
+loadFromLocalStorage();
+
+</script>
+
+</body>
+</html>

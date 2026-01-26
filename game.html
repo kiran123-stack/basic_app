@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body,html{
+        height:100%;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
+    .row{
+        display:flex;
+    }
+
+    .cell{
+    
+        width: 50px;
+        height: 50px;
+        border: 1px solid black;
+        display:flex;
+        justify-content: center;
+        align-items: center;
+    }
+</style>
+<body>
+    <div class="container">
+
+    </div>
+    <script>
+    const mainBoard=document.querySelector(".container");
+
+    let board = prompt("Enter your game board size", "e.g., 3 for 3x3");
+    board = Number(board);
+
+    arr=Array(board*board).fill(null)
+
+    let Id = 0;
+    let currentPlayer = "X";
+    let winConditions=[
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+        [0,4,8],
+        [2,4,6]
+    ]
+
+    function checkWin(){
+        for (let condition of winConditions){
+            const [a,b,c] =condition;
+
+            if(arr[a]!==null && arr[a]==arr[b] && arr[a]==arr[c]){
+               document.write(`Player ${arr[a]} wins!`);
+               return;
+            }else if(!arr.includes(null)){
+                document.write("It's a draw!");
+                return;
+            }
+        }
+    }
+
+    
+        for(let i=0;i<board;i++){
+            const row=document.createElement("div");
+            row.classList.add("row");
+            row.style.display="flex";
+            for(let j=0;j<board;j++){
+                const cell=document.createElement("div");
+                cell.classList.add("cell");
+
+                cell.id=Id++;
+                row.appendChild(cell);
+
+                cell.addEventListener("click",function(e){
+              if(arr[e.target.id]===null){
+                arr[e.target.id]=currentPlayer;
+                e.target.innerText=currentPlayer;
+                currentPlayer=currentPlayer==="X"?"O":"X";
+              }
+                checkWin();
+                
+  })
+
+                
+            }
+            mainBoard.appendChild(row);
+            
+
+
+        }
+    
+
+   
+
+  
+</script>
+</body>
+
+</html>
