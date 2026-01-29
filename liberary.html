@@ -62,12 +62,23 @@ class library{
         this.books={}
     }
 
+    saveBooks(){
+        localStorage.setItem("myBooks",JSON.stringify(this.books));
+    }
+
+    loadBooks(){
+        const data=localStorage.getItem("myBooks");
+        this.books=data ? JSON.parse(data) : {};
+    }
+
     addBook(book){
         this.books[book.id]=book;
+         this.saveBooks();
     }
 
     deleteBook(id){
         delete this.books[id];
+         this.saveBooks();
     }
 
     getBooks(){
@@ -76,8 +87,10 @@ class library{
 }
 
 const lib=new library()
+lib.loadBooks()
 
 function renderBooks(bookList){
+   display.innerHTML="";
     bookList.forEach(book=>{
         const div=document.createElement("div");
         div.className="card mb-2";
@@ -87,6 +100,7 @@ function renderBooks(bookList){
          <button class="btn btn-danger btn-sm delete-btn" data-id="${book.id}">Delete</button>
         </div>`;
         display.appendChild(div);
+        
 
     })
 }
@@ -102,7 +116,8 @@ function renderBooks(bookList){
 
     const book=new Book(title,author);
     lib.addBook(book);
-    renderBooks(lib.getBooks());
+     renderBooks(lib.getBooks());
+   
     
 
     }
@@ -128,6 +143,7 @@ function renderBooks(bookList){
         const id=e.target.dataset.id;
         lib.deleteBook(id);
          display.innerHTML = ""; 
+     
         renderBooks(lib.getBooks());
     }
   })
